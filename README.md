@@ -26,7 +26,7 @@ The project includes a one-shot Ubuntu deployment script. Prerequisites:
 
 - Ubuntu server with `systemd`, internet access, and a user that can run `sudo`.
 - Project files copied to a directory the `www-data` user can access (for example `/opt/service-pulse`), with `main.py`, `service_usage.json`, `requirements.txt`, `nginx.conf`, `static/`, and `templates/` in the same directory.
-- DNS for `test.divyastrasolutions.com` pointed at the server (and any configured IPv6 `AAAA` record must also point there).
+- A public DNS hostname pointed at the server (default: `test.divyastrasolutions.com`; any configured IPv6 `AAAA` record must also point there).
 - Inbound ports 80 and 443 allowed by the server/provider firewall. Let's Encrypt's HTTP-01 challenge uses port 80.
 - An email address for Let's Encrypt registration and certificate notices.
 
@@ -36,7 +36,7 @@ From the project directory, run this single command:
 sudo bash deploy_ubuntu.sh
 ```
 
-The script installs Python, Nginx, and Snap prerequisites; creates a virtual environment; installs the FastAPI requirements; starts the app as a systemd service bound to `127.0.0.1:8000`; enables the Nginx reverse proxy; installs Certbot; obtains the certificate; redirects HTTP to HTTPS; and checks automatic renewal. It asks for the registration email during setup. Certbot updates the active Nginx site with the certificate paths and HTTPS settings.
+The script interactively asks for the public domain, FastAPI port (default `8000`; valid range `1024`–`65535`, with ports `80` and `443` reserved for Nginx), and registration email. It installs Python, Nginx, and Snap prerequisites; creates a virtual environment; installs the FastAPI requirements; runs the unit tests; starts the app as a systemd service bound to `127.0.0.1:<port>`; enables the Nginx reverse proxy; installs Certbot; obtains the certificate; redirects HTTP to HTTPS; checks the HTTPS API response; and checks automatic renewal. Certbot updates the active Nginx site with the certificate paths and HTTPS settings.
 
 After deployment, inspect app logs with `sudo journalctl -u service-pulse -f`. Check renewal later with:
 
